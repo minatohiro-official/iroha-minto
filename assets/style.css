@@ -156,3 +156,8 @@
 html[lang="en"] .aligned-amount,html[lang="en"] .option-list strong.aligned-amount{display:flex;justify-content:flex-end;align-items:baseline;gap:1px;white-space:nowrap}
 html[lang="en"] .amount-suffix{margin-left:4px;font-size:.85em;font-weight:500}
 html[lang="en"] .estimate-total{display:flex;align-items:baseline;gap:2px}
+
+.lang-switch{display:none}
+@media(max-width:620px){.lang-switch{display:inline-flex;align-items:center;margin-left:auto;margin-right:8px;padding:9px 13px;min-height:44px;border:1px solid var(--green);border-radius:6px;color:var(--green);font-size:12px;font-weight:700;white-space:nowrap}.header nav a.nav-lang{display:none}}
+@media(max-width:620px){.menu-button{flex-shrink:0;white-space:nowrap}.lang-switch{flex-shrink:0;padding:9px 10px;margin-right:6px}.header .brand{min-width:0}}
+@media(max-width:620px){.header .menu-button{gap:8px;padding:9px 10px}.header .brand img{width:132px;height:auto}}
