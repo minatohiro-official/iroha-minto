@@ -28,7 +28,7 @@
     var tr = document.createElement('div'); tr.className = 'op-track'; tr.style.setProperty('--loop', loop + 'px'); col.appendChild(tr); wall.appendChild(col);
     for (var rep = 0; rep < copies; rep++) list.forEach(function (t) {
       var ph = document.createElement('div'); ph.className = 'op-ph'; ph.style.setProperty('--op', t[1]);
-      var im = new Image(); im.src = 'assets/' + t[0]; im.alt = ''; im.decoding = 'async'; ph.appendChild(im); tr.appendChild(ph);
+      var im = new Image(); im.src = (document.documentElement.lang === 'en' ? '../' : '') + 'assets/' + t[0]; im.alt = ''; im.decoding = 'async'; ph.appendChild(im); tr.appendChild(ph);
     });
     tr.style.animationDuration = (loop / 42) + 's';
   }

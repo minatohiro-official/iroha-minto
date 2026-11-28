@@ -16,14 +16,34 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
   }, { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(element => { element.classList.add('ready'); observer.observe(element); });
 }
+const isEn = document.documentElement.lang === 'en';
+const L = isEn ? {
+  names: ['Light', 'Standard', 'Premium'], locale: 'en-US', yen: n => `¥${n}`, free: 'No extra charge', extra: '+¥500', freeTag: ' (free allowance)',
+  custom: 'Custom quote', unpriced: 'Custom-quote items are not included in the total. "From" prices are minimum reference prices.',
+  variable: '"From" items are calculated at the minimum reference price. Actual costs such as custom domains are separate.', generic: 'The price may change depending on specifications and workload.',
+  head: 'IROHA MINTO estimate (tax incl.)', total: 'Estimated production cost', monthly: 'Optional monthly support', perMonth: '/ month',
+  note: 'Free allowance for standard features applied. Custom-quote items and actual costs are not included. This is not a formal estimate or contract price. Requests are not open yet.',
+  copied: 'Estimate copied.', copyFail: 'Could not copy. Please select and copy the text below.', copyLabel: 'Estimate text to copy',
+  pc: 'The PC screen is shown. Use the buttons to open a preview at each screen size.', shown: label => `Showing at the ${label} screen size. Scroll inside the preview to look around.`,
+  loading: 'Loading the live site. If it does not appear, use "Open the live site (new tab)".'
+} : {
+  names: ['ライト', 'スタンダード', 'プレミアム'], locale: 'ja-JP', yen: n => `${n}円`, free: '追加料金なし', extra: '追加500円', freeTag: '（制作時無料枠）',
+  custom: '個別見積もり', unpriced: '「個別見積もり」の費用は合計に含まれていません。「〜」は最低参考価格です。',
+  variable: '「〜」の項目は最低参考価格で計算しています。独自ドメイン等の実費は別途必要です。', generic: '詳細な仕様・作業量により金額が変わる場合があります。',
+  head: 'イロハミント 概算見積もり（税込）', total: '制作費目安', monthly: '任意の月額サポート', perMonth: '/ 月',
+  note: '制作時の標準追加機能は無料枠を適用。個別見積もりと実費は合計に含みません。正式見積もり・契約金額ではありません。受付準備中。',
+  copied: L.copied, copyFail: L.copyFail, copyLabel: L.copyLabel,
+  pc: L.pc, shown: label => `${label}の画面サイズで表示中です。プレビュー内をスクロールしてご覧ください。`,
+  loading: '実際のサイトを読み込んでいます。表示されない場合は「別タブでサイトを開く」をご利用ください。'
+};
 const estimateForm = document.querySelector('#estimate-form');
 if (estimateForm) {
   const prices = [1900, 4900, 9800];
-  const names = ['ライト', 'スタンダード', 'プレミアム'];
+  const names = L.names;
   const plan = document.querySelector('#plan');
   const support = document.querySelector('#support');
   const options = [...estimateForm.querySelectorAll('input[name="option"]')];
-  const format = number => number.toLocaleString('ja-JP');
+  const format = number => number.toLocaleString(L.locale);
   const queryPlan = new URLSearchParams(window.location.search).get('plan');
   if (['0', '1', '2'].includes(queryPlan)) plan.value = queryPlan;
   const planChoices = document.querySelector('#plan-choices');
@@ -45,15 +65,15 @@ if (estimateForm) {
     const freeSet = new Set(freeEligible.slice(0, freeCounts[index]));
     options.filter(option => option.dataset.standard === 'true').forEach(option => {
       const included = freeSet.has(option) || (!option.checked && freeEligible.length < freeCounts[index]);
-      option.closest('label').querySelector('strong').textContent = included ? '追加料金なし' : '追加500円';
+      option.closest('label').querySelector('strong').textContent = included ? L.free : L.extra;
     });
     const rows = [[names[index], prices[index]], ...selected.map(option => {
-      if (freeSet.has(option)) return [option.dataset.label + '（制作時無料枠）', 0];
+      if (freeSet.has(option)) return [option.dataset.label + L.freeTag, 0];
       return [option.dataset.label, option.value === '' ? null : Number(option.value)];
     })];
     const total = rows.reduce((sum, [, amount]) => sum + (amount ?? 0), 0);
     const hasUnpriced = rows.some(([, amount]) => amount === null);
-    const displayAmount = amount => amount === null ? '個別見積もり' : `${format(amount)}円`;
+    const displayAmount = amount => amount === null ? L.custom : L.yen(format(amount));
     document.querySelector('#total').textContent = format(total);
     document.querySelector('#monthly').textContent = format(Number(support.value));
     const breakdown = document.querySelector('#estimate-breakdown');
@@ -65,9 +85,9 @@ if (estimateForm) {
       row.append(name, value); breakdown.append(row);
     });
     const variable = selected.some(option => !freeSet.has(option) && option.dataset.variable === 'true');
-    document.querySelector('#estimate-variable').textContent = hasUnpriced ? '「個別見積もり」の費用は合計に含まれていません。「〜」は最低参考価格です。' : variable ? '「〜」の項目は最低参考価格で計算しています。独自ドメイン等の実費は別途必要です。' : '詳細な仕様・作業量により金額が変わる場合があります。';
+    document.querySelector('#estimate-variable').textContent = hasUnpriced ? L.unpriced : variable ? L.variable : L.generic;
     document.querySelector('#copy-status').textContent = '';
-    summaryText = ['イロハミント 概算見積もり（税込）', ...rows.map(([label, value]) => `${label}: ${displayAmount(value)}`), `制作費目安: ${format(total)}円`, `任意の月額サポート: ${format(Number(support.value))}円 / 月`, '制作時の標準追加機能は無料枠を適用。個別見積もりと実費は合計に含みません。正式見積もり・契約金額ではありません。受付準備中。'].join('\n');
+    summaryText = [L.head, ...rows.map(([label, value]) => `${label}: ${displayAmount(value)}`), `${L.total}: ${L.yen(format(total))}`, `${L.monthly}: ${L.yen(format(Number(support.value)))} ${L.perMonth}`, L.note].join('\n');
   }
   estimateForm.addEventListener('change', calculate);
   estimateForm.addEventListener('submit', event => event.preventDefault());
@@ -75,12 +95,12 @@ if (estimateForm) {
     const status = document.querySelector('#copy-status');
     try {
       await navigator.clipboard.writeText(summaryText);
-      status.textContent = '見積もり内容をコピーしました。';
+      status.textContent = L.copied;
     } catch {
-      status.textContent = 'コピーできませんでした。下の内容を選択してコピーしてください。';
+      status.textContent = L.copyFail;
       const fallback = document.createElement('textarea');
       fallback.value = summaryText; fallback.readOnly = true; fallback.rows = 10;
-      fallback.style.width = '100%'; fallback.setAttribute('aria-label', 'コピー用の見積もり内容');
+      fallback.style.width = '100%'; fallback.setAttribute('aria-label', L.copyLabel);
       status.append(fallback); fallback.focus(); fallback.select();
     }
   });
@@ -108,7 +128,7 @@ document.querySelectorAll('.device-preview').forEach(preview => {
     closeButton.hidden = true;
     selected = buttons.find(button => button.dataset.device === 'pc');
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
-    status.textContent = 'PCの画面を掲載しています。ボタンから、各画面サイズのプレビューを開けます。';
+    status.textContent = L.pc;
   }
   closeButton.addEventListener('click', stop);
   document.addEventListener('iroha-preview-start', event => { if (event.detail !== preview) stop(); });
@@ -128,7 +148,7 @@ document.querySelectorAll('.device-preview').forEach(preview => {
     stage.style.height = `${(height + border * 2) * scale + 40}px`;
   }
   function announce() {
-    status.textContent = loaded ? `${selected.textContent}の画面サイズで表示中です。プレビュー内をスクロールしてご覧ください。` : '実際のサイトを読み込んでいます。表示されない場合は「別タブでサイトを開く」をご利用ください。';
+    status.textContent = loaded ? L.shown(selected.textContent) : L.loading;
   }
   frame.addEventListener('load', () => { if (started) { loaded = true; announce(); } });
   buttons.forEach(button => button.addEventListener('click', () => {
