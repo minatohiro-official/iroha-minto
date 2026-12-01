@@ -35,6 +35,7 @@ const css = `
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at top right,#d5efe2,transparent 42rem),var(--back);line-height:1.65}
 main{width:min(100% - 32px,680px);margin:40px auto}
+main:has(form.card){width:min(100% - 32px,34rem)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.08em;font-size:.9rem}
 .mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--green);color:white;font-size:1.2rem;line-height:1}
 header{margin:0 0 20px}
@@ -47,16 +48,19 @@ p{margin:0 0 14px}
 .steps li[aria-current=step]{background:var(--green);color:white}
 .steps li.done{background:var(--mint);color:var(--green)}
 .card{background:var(--white);padding:clamp(17px,4vw,32px);border:1px solid #cfe2d9;border-radius:18px;box-shadow:0 8px 24px #2b684711}
+form.card{padding:clamp(14px,4vw,24px)}
 fieldset{padding:0;border:0;margin:0;min-width:0}
 legend{padding:0;font-size:clamp(1.2rem,4vw,1.55rem);line-height:1.45;font-weight:750;margin-bottom:5px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.choice{display:flex;align-items:center;gap:9px;min-height:50px;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;cursor:pointer;font-weight:650;font-size:.95rem}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(100%,28rem);margin:10px 0 14px}
+.choice{display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 9px;border:1px solid var(--edge);border-radius:9px;cursor:pointer;font-weight:650;font-size:.9rem;line-height:1.45}
+.choice:has(input:focus-visible){outline:3px solid #c78726;outline-offset:2px}
 .choice:has(input:checked){background:var(--mint);border-color:var(--green)}
 input[type=radio],input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;flex:none;margin:0}
 label.field{display:block;margin-top:16px;font-weight:650}
 .optional{color:var(--muted);font-size:.8rem;font-weight:500;margin-left:6px}
 input[type=text],textarea{display:block;width:100%;border:1px solid var(--edge);border-radius:9px;padding:10px 11px;font:inherit;background:white;color:var(--ink);margin-top:5px}
-textarea{min-height:92px;resize:vertical}
+input[type=text]{max-width:21rem;min-height:44px}
+textarea{max-width:26rem;min-height:76px;resize:vertical}
 button,a.button{font:inherit;font-weight:700;min-height:44px;border:1px solid var(--green);border-radius:9px;background:var(--green);color:white;padding:8px 15px;cursor:pointer;text-decoration:none}
 button.secondary,a.secondary{background:white;color:var(--green);border-color:var(--edge)}
 button:disabled{opacity:.65;cursor:wait}
@@ -69,11 +73,15 @@ dt{font-weight:750;font-size:.88rem}
 dd{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .error{margin:12px 0 0;color:#9b243c;font-weight:650}
 footer{margin:15px 0;color:var(--muted);font-size:.8rem}
-.ratings fieldset+fieldset{margin-top:22px}
-.rating-choices{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.ratings fieldset+fieldset{margin-top:16px}
+.rating-choices{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rating-choices .choice{position:relative;justify-content:center;text-align:center;padding-inline:4px}
+.rating-choices .choice:has(input:checked){box-shadow:inset 0 0 0 1px var(--green)}
+.rating-choices input[type=radio]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .ratings legend{font-size:1.12rem}
 .records{display:grid;gap:12px}.records p{overflow-wrap:anywhere;white-space:pre-wrap}
-@media(max-width:500px){main{margin:24px auto}.choices{grid-template-columns:1fr}.actions button:last-child{flex:1}}
+@media(max-width:480px){main{margin:24px auto}.rating-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:370px){.choices:not(.rating-choices){grid-template-columns:1fr;max-width:19rem}}
 `;
 
 function page(title, content, script = "") {
