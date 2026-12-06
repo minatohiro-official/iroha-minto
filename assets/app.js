@@ -22,7 +22,7 @@ const L = isEn ? {
   custom: 'Custom quote', unpriced: 'Custom-quote items are not included in the total. "From" prices are minimum reference prices.',
   variable: '"From" items are calculated at the minimum reference price. Actual costs such as custom domains are separate.', generic: 'The price may change depending on specifications and workload.',
   head: 'IROHA MINTO estimate (tax incl.)', total: 'Estimated production cost', monthly: 'Optional monthly support', perMonth: '/ month',
-  note: 'Free allowance for standard features applied. Custom-quote items and actual costs are not included. This is not a formal estimate or contract price. Requests are not open yet.',
+  note: 'Free allowance for standard features applied. Custom-quote items and actual costs are not included. This is not a formal estimate or contract price.',
   copied: 'Estimate copied.', copyFail: 'Could not copy. Please select and copy the text below.', copyLabel: 'Estimate text to copy',
   pc: 'The PC screen is shown. Use the buttons to open a preview at each screen size.', shown: label => `Showing at the ${label} screen size. Scroll inside the preview to look around.`,
   loading: 'Loading the live site. If it does not appear, use "Open the live site (new tab)".'
@@ -31,9 +31,9 @@ const L = isEn ? {
   custom: '個別見積もり', unpriced: '「個別見積もり」の費用は合計に含まれていません。「〜」は最低参考価格です。',
   variable: '「〜」の項目は最低参考価格で計算しています。独自ドメイン等の実費は別途必要です。', generic: '詳細な仕様・作業量により金額が変わる場合があります。',
   head: 'イロハミント 概算見積もり（税込）', total: '制作費目安', monthly: '任意の月額サポート', perMonth: '/ 月',
-  note: '制作時の標準追加機能は無料枠を適用。個別見積もりと実費は合計に含みません。正式見積もり・契約金額ではありません。受付準備中。',
-  copied: L.copied, copyFail: L.copyFail, copyLabel: L.copyLabel,
-  pc: L.pc, shown: label => `${label}の画面サイズで表示中です。プレビュー内をスクロールしてご覧ください。`,
+  note: '制作時の標準追加機能は無料枠を適用。個別見積もりと実費は合計に含みません。正式見積もり・契約金額ではありません。',
+  copied: '見積もりをコピーしました。', copyFail: 'コピーできませんでした。下のテキストを選択してコピーしてください。', copyLabel: 'コピー用の見積もりテキスト',
+  pc: 'PCの画面を表示しています。各ボタンから画面サイズごとのプレビューを開けます。', shown: label => `${label}の画面サイズで表示中です。プレビュー内をスクロールしてご覧ください。`,
   loading: '実際のサイトを読み込んでいます。表示されない場合は「別タブでサイトを開く」をご利用ください。'
 };
 const estimateForm = document.querySelector('#estimate-form');
