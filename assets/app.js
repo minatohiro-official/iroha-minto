@@ -32,8 +32,8 @@ const L = isEn ? {
   variable: '「〜」の項目は最低参考価格で計算しています。独自ドメイン等の実費は別途必要です。', generic: '詳細な仕様・作業量により金額が変わる場合があります。',
   head: 'イロハミント 概算見積もり（税込）', total: '制作費目安', monthly: '任意の月額サポート', perMonth: '/ 月',
   note: '制作時の標準追加機能は無料枠を適用。個別見積もりと実費は合計に含みません。正式見積もり・契約金額ではありません。受付準備中。',
-  copied: L.copied, copyFail: L.copyFail, copyLabel: L.copyLabel,
-  pc: L.pc, shown: label => `${label}の画面サイズで表示中です。プレビュー内をスクロールしてご覧ください。`,
+  copied: '見積もりをコピーしました。', copyFail: 'コピーできませんでした。下の文章を選択してコピーしてください。', copyLabel: 'コピーする見積もり文',
+  pc: 'PCの画面サイズで表示中です。ボタンで各画面サイズのプレビューに切り替えられます。', shown: label => `${label}の画面サイズで表示中です。プレビュー内をスクロールしてご覧ください。`,
   loading: '実際のサイトを読み込んでいます。表示されない場合は「別タブでサイトを開く」をご利用ください。'
 };
 const estimateForm = document.querySelector('#estimate-form');
