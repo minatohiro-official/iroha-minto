@@ -25,6 +25,8 @@ jobs:
           cp *.html robots.txt sitemap.xml .nojekyll _site/
           cp -R assets _site/assets
           cp -R en _site/en
+          mkdir -p _site/surveys
+          cp surveys/share.html _site/surveys/share.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
