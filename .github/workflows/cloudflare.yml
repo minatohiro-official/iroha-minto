@@ -1,0 +1,53 @@
+name: Publish IROHA MINTO to Cloudflare
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iroha-minto-cloudflare
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'minatohiro-official/iroha-minto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare public files
+        run: |
+          mkdir -p _site/surveys
+          cp *.html robots.txt sitemap.xml .nojekyll _site/
+          cp -R assets en _site/
+          cp surveys/share.html _site/surveys/
+          python3 - <<'PY'
+          from pathlib import Path
+          old = 'https://minatohiro-official.github.io/iroha-minto'
+          new = 'https://iroha-minto.manabit.workers.dev'
+          for p in Path('_site').rglob('*'):
+              if p.is_symlink():
+                  raise ValueError(f'Unexpected symlink: {p}')
+              if p.is_file() and p.suffix in {'.html','.xml','.txt','.css','.js'}:
+                  data = p.read_bytes().decode().replace(old+'/',new+'/').replace(old,new+'/')
+                  data = data.replace('"/iroha-minto/"','"/"').replace('Allow: /iroha-minto/','Allow: /')
+                  p.write_bytes(data.encode())
+          assert new in Path('_site/index.html').read_text()
+          PY
+          echo '{"name":"iroha-minto","compatibility_date":"2026-01-01","assets":{"directory":"./_site","html_handling":"auto-trailing-slash","not_found_handling":"404-page"}}' > cf-site.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/cf" --no-audit --no-fund wrangler@4
+      - name: Publish static site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: '"$RUNNER_TEMP/cf/node_modules/.bin/wrangler" deploy --config cf-site.json'
+      - name: Check published homepage
+        run: |
+          curl -fsSL --retry 3 https://iroha-minto.manabit.workers.dev/ -o "$RUNNER_TEMP/home.html"
+          grep -Fq 'https://iroha-minto.manabit.workers.dev/' "$RUNNER_TEMP/home.html"
