@@ -1,4 +1,4 @@
-name: Publish IROHA MINTO to GitHub Pages
+name: Redirect legacy IROHA MINTO URLs to Cloudflare
 on:
   push:
     branches: [main]
@@ -18,15 +18,49 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Assemble static site
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Generate redirect pages only
         run: |
-          mkdir _site
-          cp *.html robots.txt sitemap.xml .nojekyll _site/
-          cp -R assets _site/assets
-          cp -R en _site/en
-          mkdir -p _site/surveys
-          cp surveys/share.html _site/surveys/share.html
+          python3 - <<'PY'
+          from pathlib import Path
+          from html import escape
+          import json
+          from urllib.parse import quote
+          
+          base = "https://iroha-minto.manabit.workers.dev/"
+          out = Path("_site")
+          out.mkdir()
+          (out / ".nojekyll").touch()
+          paths = set(Path(".").glob("*.html"))
+          for folder in ("en", "assets"):
+              paths.update(Path(folder).rglob("*.html"))
+          paths.update(map(Path, ("index.html", "404.html", "surveys/share.html")))
+          for path in sorted(paths):
+              if path.name == "index.html":
+                  route = "" if path.parent == Path(".") else path.parent.as_posix() + "/"
+              elif path == Path("404.html"):
+                  route = ""
+              else:
+                  route = path.with_suffix("").as_posix()
+              url = base + quote(route, safe="/")
+              href = escape(url, quote=True)
+              dest = out / path
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_text(f"""<!doctype html>
+          <html lang="ja"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="referrer" content="no-referrer">
+          <meta name="robots" content="noindex">
+          <title>イロハミント｜サイト移転のお知らせ</title>
+          <link rel="canonical" href="{href}">
+          <script>location.replace({json.dumps(url)} + location.search + location.hash);</script>
+          <noscript><meta http-equiv="refresh" content="0;url={href}"></noscript>
+          </head><body><p>イロハミントは移転しました。<a href="{href}">新しいページを開く</a></p></body></html>
+          """, encoding="utf-8")
+          print(f"Generated {len(paths)} redirect pages")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
